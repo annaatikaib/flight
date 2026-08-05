@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyWay BD - Flight & Travel Booking System</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; background: #064e3b; color: white; padding: 18px 24px; border-radius: 10px; margin-bottom: 20px; }
+    
+    .card { background: white; padding: 24px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .card h3 { margin-top: 0; margin-bottom: 16px; font-size: 20px; color: #064e3b; }
+    
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #475569; }
+    input, select { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    
+    .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+    button { padding: 10px 18px; font-size: 14px; font-weight: 600; color: white; background: #059669; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #047857; }
+    button.btn-secondary { background: #64748b; }
+    button.btn-cancel { background: #dc2626; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; font-weight: 600; }
+    
+    .airline-tag { font-weight: bold; color: #0369a1; }
+    .baggage-tag { font-size: 12px; color: #059669; background: #ecfdf5; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+    .badge-paid { background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>✈️ SkyWay BD Flight & Travel System</h2>
+    <div id="userInfo"></div>
+  </header>
+
+  <!-- Login/Register -->
+  <div id="authSection" class="card">
+    <h3>Login / Register</h3>
+    <div style="max-width:350px;">
+      <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="jane@sky.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="password" placeholder="Password"></div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="name" placeholder="Required for registration"></div>
+      <div class="btn-group">
+        <button onclick="login()">Login</button>
+        <button class="btn-secondary" onclick="register()">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mainSection" class="hidden">
+    
+    <!-- Search Flights -->
+    <div class="card">
+      <h3>🔍 Search Domestic Flights</h3>
+      
+      <div class="grid-form">
+        <div>
+          <label>Trip Type</label>
+          <select id="tripType" onchange="toggleReturnDate()">
+            <option value="one_way">One-Way</option>
+            <option value="round_trip">Round-Trip</option>
+            <option value="multi_city">Multi-Way / City</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Traveler Class</label>
+          <select id="travelClass">
+            <option value="Economy">Economy</option>
+            <option value="Premium Economy">Premium Economy (+35%)</option>
+            <option value="Business">Business (+80%)</option>
+            <option value="First Class">First Class (+150%)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>From (Origin)</label>
+          <input type="text" id="searchOrigin" placeholder="e.g. Dhaka">
+        </div>
+
+        <div>
+          <label>To (Destination)</label>
+          <input type="text" id="searchDest" placeholder="e.g. Cox's Bazar">
+        </div>
+
+        <div>
+          <label>Departure Date</label>
+          <input type="date" id="depDate" value="2026-09-01">
+        </div>
+
+        <div id="returnDateBox" class="hidden">
+          <label>Return Date</label>
+          <input type="date" id="retDate" value="2026-09-05">
+        </div>
+
+        <div>
+          <label>Add Extra Baggage</label>
+          <select id="extraBaggage">
+            <option value="0">Standard Included Free</option>
+            <option value="10">+10 kg Extra (৳600)</option>
+            <option value="20">+20 kg Extra (৳1,200)</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="searchFlights()">Search Flights</button>
+
+      <table id="flightsTable">
+        <thead>
+          <tr>
+            <th>Airline & Flight #</th><th>Route</th><th>Schedule</th><th>Free Baggage Included</th><th>Base Price</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- My Bookings -->
+    <div class="card">
+      <h3>🎟️ My Booked Tickets</h3>
+      <table id="myBookingsTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Airline & Flight</th><th>Route</th><th>Type & Class</th><th>Dates</th><th>Baggage</th><th>Total Price (BDT)</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Hotels -->
+    <div class="card">
+      <h3>🏨 Nearest Hotel Reservations</h3>
+      <div class="grid-form" style="max-width:300px;">
+        <div>
+          <label>Destination City</label>
+          <select id="hotelCity" onchange="searchHotels()">
+            <option value="">All Destinations</option>
+            <option value="Cox's Bazar">Cox's Bazar</option>
+            <option value="Chattogram">Chattogram</option>
+            <option value="Sylhet">Sylhet</option>
+          </select>
+        </div>
+      </div>
+
+      <table id="hotelsTable">
+        <thead>
+          <tr><th>Hotel Name</th><th>Location</th><th>Price / Night</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="card hidden">
+      <h3>⚙️ Admin Panel - Add Route</h3>
+      <div class="grid-form">
+        <input type="text" id="fAirline" placeholder="Airline (e.g. Air Astra)">
+        <input type="text" id="fNum" placeholder="Flight # (e.g. 2A-501)">
+        <input type="text" id="fOrigin" placeholder="Origin">
+        <input type="text" id="fDest" placeholder="Destination">
+        <input type="text" id="fDep" placeholder="Dep Time (08:00)">
+        <input type="text" id="fArr" placeholder="Arr Time (09:00)">
+        <input type="number" id="fPrice" placeholder="Base Price (BDT)">
+        <input type="text" id="fBag" placeholder="Free Baggage (e.g. 20kg)">
+        <input type="number" id="fSeats" placeholder="Total Seats">
+      </div>
+      <button onclick="addFlight()">Add Flight Route</button>
+    </div>
+
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    async function checkAuth() {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      currentUser = data.user;
+      renderUI();
+    }
+
+    function toggleReturnDate() {
+      const tripType = document.getElementById('tripType').value;
+      const box = document.getElementById('returnDateBox');
+      if (tripType === 'round_trip') box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    }
+
+    function renderUI() {
+      const authSec = document.getElementById('authSection');
+      const mainSec = document.getElementById('mainSection');
+      const userInfo = document.getElementById('userInfo');
+      const adminPanel = document.getElementById('adminPanel');
+
+      if (currentUser) {
+        authSec.classList.add('hidden');
+        mainSec.classList.remove('hidden');
+        userInfo.innerHTML = `<span>Welcome, <b>${currentUser.name}</b></span> <button class="btn-secondary" onclick="logout()">Logout</button>`;
+        if (currentUser.role === 'admin') adminPanel.classList.remove('hidden');
+        searchFlights();
+        loadMyBookings();
+        searchHotels();
+      } else {
+        authSec.classList.remove('hidden');
+        mainSec.classList.add('hidden');
+        userInfo.innerHTML = '';
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (res.ok) { currentUser = data.user; renderUI(); }
+      else alert(data.error);
+    }
+
+    async function register() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      currentUser = null;
+      renderUI();
+    }
+
+    async function searchFlights() {
+      const origin = document.getElementById('searchOrigin').value;
+      const dest = document.getElementById('searchDest').value;
+      const res = await fetch(`/api/flights?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}`);
+      const flights = await res.json();
+
+      const tbody = document.querySelector('#flightsTable tbody');
+      tbody.innerHTML = flights.map(f => `
+        <tr>
+          <td><span class="airline-tag">${f.airline}</span><br><b>${f.flight_number}</b></td>
+          <td>${f.origin} ➔ ${f.destination}</td>
+          <td>${f.departure_time} - ${f.arrival_time}</td>
+          <td><span class="baggage-tag">🧳 ${f.free_baggage}</span></td>
+          <td><b>৳${f.base_price.toLocaleString('en-BD')}</b></td>
+          <td><button onclick="bookFlight(${f.id})">Select Flight</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function bookFlight(flightId) {
+      const payload = {
+        flight_id: flightId,
+        trip_type: document.getElementById('tripType').value,
+        travel_class: document.getElementById('travelClass').value,
+        departure_date: document.getElementById('depDate').value,
+        return_date: document.getElementById('tripType').value === 'round_trip' ? document.getElementById('retDate').value : null,
+        extra_baggage_kg: parseInt(document.getElementById('extraBaggage').value)
+      };
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Booking Confirmed! Total Price: ৳${data.totalPrice.toLocaleString('en-BD')}`);
+        loadMyBookings();
+      } else alert(data.error);
+    }
+
+    async function loadMyBookings() {
+      const res = await fetch('/api/my-bookings');
+      const bookings = await res.json();
+      const tbody = document.querySelector('#myBookingsTable tbody');
+      tbody.innerHTML = bookings.map(b => `
+        <tr>
+          <td>#${b.booking_id}</td>
+          <td><b>${b.airline}</b> (${b.flight_number})</td>
+          <td>${b.origin} ➔ ${b.destination}</td>
+          <td>${b.trip_type.replace('_', ' ').toUpperCase()}<br><small>${b.travel_class}</small></td>
+          <td>Dep: ${b.departure_date} ${b.return_date ? `<br>Ret: ${b.return_date}` : ''}</td>
+          <td>Included + ${b.extra_baggage_kg}kg Extra</td>
+          <td><b>৳${b.total_price.toLocaleString('en-BD')}</b></td>
+          <td>${b.booking_status === 'CONFIRMED' ? `<button class="btn-cancel" onclick="cancelBooking(${b.booking_id})">Cancel</button>` : 'Cancelled'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function cancelBooking(id) {
+      if (!confirm('Cancel this booking?')) return;
+      const res = await fetch(`/api/bookings/${id}/cancel`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) loadMyBookings();
+    }
+
+    async function searchHotels() {
+      const city = document.getElementById('hotelCity').value;
+      const res = await fetch(`/api/hotels?city=${encodeURIComponent(city)}`);
+      const hotels = await res.json();
+      const tbody = document.querySelector('#hotelsTable tbody');
+      tbody.innerHTML = hotels.map(h => `
+        <tr>
+          <td><b>${h.hotel_name}</b></td>
+          <td>${h.city}</td>
+          <td>৳${h.price_per_night.toLocaleString('en-BD')} / night</td>
+          <td><button onclick="bookHotel(${h.id})">Reserve Room</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function bookHotel(id) {
+      const res = await fetch('/api/hotel-bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hotel_id: id, nights: 1 })
+      });
+      const data = await res.json();
+      if (res.ok) alert('Hotel Reservation Successful!');
+    }
+
+    async function addFlight() {
+      const payload = {
+        airline: document.getElementById('fAirline').value,
+        flight_number: document.getElementById('fNum').value,
+        origin: document.getElementById('fOrigin').value,
+        destination: document.getElementById('fDest').value,
+        departure_time: document.getElementById('fDep').value,
+        arrival_time: document.getElementById('fArr').value,
+        base_price: parseFloat(document.getElementById('fPrice').value),
+        free_baggage: document.getElementById('fBag').value,
+        total_seats: parseInt(document.getElementById('fSeats').value)
+      };
+      const res = await fetch('/api/admin/flights', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) { alert('Flight route added!'); searchFlights(); }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
